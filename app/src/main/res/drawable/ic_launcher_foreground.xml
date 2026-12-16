@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- أيقونة وصلة: نقطة بث وقوسين إشارة بالتركوازي على خلفية كحلية -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#22C3EE"
+        android:pathData="M54,70 m-7,0 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M37,54 A24,24 0 0,1 71,54"
+        android:strokeColor="#22C3EE"
+        android:strokeWidth="6"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M28,40 A38,38 0 0,1 80,40"
+        android:strokeColor="#2ECC71"
+        android:strokeWidth="6"
+        android:strokeLineCap="round" />
+</vector>
