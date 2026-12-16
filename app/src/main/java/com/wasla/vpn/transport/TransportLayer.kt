@@ -77,7 +77,16 @@ object TransportDiscovery {
             .getOrNull() ?: return emptyList()
         for (iface in interfaces) {
             if (!runCatching { iface.isUp }.getOrDefault(false)) continue
-            val kind = classify(iface.name) ?: continue
+            // wlan0 حالة خاصة: أجهزة كتير بتعيد استخدامها كواجهة AP لما الواي فاي
+            // مقفول، وساعتها هي واجهة الهوتسبوت نفسها؛ ولو الواي فاي شغال فهي
+            // اتصال LAN عادي. في الحالتين عنوان محلي صالح كملاذ أخير، فبنقبلها
+            // كـ ETHERNET (أقل أولوية) بدل استبعادها تمامًا (إصلاح المدير 2026-12-16).
+            val kind = classify(iface.name)
+                ?: if (iface.name.equals("wlan0", ignoreCase = true)) {
+                    TransportKind.ETHERNET
+                } else {
+                    continue
+                }
             for (addr in iface.inetAddresses) {
                 if (addr !is Inet4Address) continue
                 val host = addr.hostAddress ?: continue
@@ -94,6 +103,17 @@ object TransportDiscovery {
 
     /** أفضل نقطة وصول حالية أو null لو مفيش وسيلة مشاركة شغالة. */
     fun best(): TransportEndpoint? = discover().firstOrNull()
+
+    /**
+     * اختيار نقطة الوصول حسب أولوية وسيلة المشاركة اللي اختارها المستخدم:
+     * أول نقطة من الأنواع المفضلة، ولو مفيش أي واحدة منها يبقى أول نقطة متاحة.
+     * دالة نقية قابلة للاختبار (إصلاح المدير 2026-12-16: كانت متنفذة جوه الخدمة).
+     */
+    fun selectEndpoint(
+        endpoints: List<TransportEndpoint>,
+        preferredKinds: List<TransportKind>,
+    ): TransportEndpoint? =
+        endpoints.firstOrNull { it.kind in preferredKinds } ?: endpoints.firstOrNull()
 }
 
 /**
