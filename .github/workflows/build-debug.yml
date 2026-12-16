@@ -1,0 +1,39 @@
+name: Build Wasla VPN debug APK
+# «وصلة VPN»: بناء تجريبي يدوي بس — المدير بيراجع الكود قبل أي بناء.
+# مفيش أسرار مطلوبة؛ توقيع الديباج القياسي بيتحفظ بين التشغيلات عشان
+# التحديثات تتنصب فوق بعضها على جهاز التجربة.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Accept SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Cache the standard debug keystore (consistent signature across builds)
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: wasla-debug-keystore
+      - run: chmod +x gradlew
+      - name: Unit tests gate (proxy core harness, Muse 3)
+        run: ./gradlew --no-daemon :wasla-proxy:testDebugUnitTest -x lint
+      - name: Assemble Wasla VPN debug APK
+        run: ./gradlew --no-daemon :app:assembleDebug -x lint
+      - name: Show APK
+        run: ls -la app/build/outputs/apk/debug/
+      - name: Upload Wasla VPN APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: wasla-vpn-debug
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 30
