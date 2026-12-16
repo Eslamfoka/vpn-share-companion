@@ -43,6 +43,18 @@ class WaslaProxyCore(
     val activeConnections: Int get() = registry.size
 
     /**
+     * عناوين المستمعين الفعلية بعد بدء ناجح، بصيغة "host:port" — مصدر الحقيقة
+     * اللي طبقة الدمج تعرضه في الواجهة وتسجّله في سجل العمليات وتتحقق منه،
+     * بدل أي عنوان «متوقع» ممكن يكون السيرفر مش مربوط عليه أصلًا.
+     * (إضافة المدير 2026-12-16 — من غير أي تغيير في منطق البروكسي.)
+     */
+    fun listeningEndpoints(): List<String> =
+        serverSockets.map { socket ->
+            val host = socket.inetAddress?.hostAddress ?: "?"
+            "$host:${socket.localPort}"
+        }
+
+    /**
      * بدء التشغيل. بيرمي [VpnNotActiveException] لو مفيش VPN،
      * و[NonLocalBindAddressException] لو أي عنوان ربط مش محلي،
      * و[ProxyStartException] لو الربط فشل (بورت مشغول مثلًا).
