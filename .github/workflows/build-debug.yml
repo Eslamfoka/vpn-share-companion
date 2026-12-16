@@ -27,6 +27,8 @@ jobs:
       - run: chmod +x gradlew
       - name: Unit tests gate (proxy core harness, Muse 3)
         run: ./gradlew --no-daemon :wasla-proxy:testDebugUnitTest -x lint
+      - name: Unit tests gate (app transport selection)
+        run: ./gradlew --no-daemon :app:testDebugUnitTest -x lint
       - name: Assemble Wasla VPN debug APK
         run: ./gradlew --no-daemon :app:assembleDebug -x lint
       - name: Show APK
